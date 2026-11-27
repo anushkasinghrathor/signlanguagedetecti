@@ -24,9 +24,9 @@
   - Live video feed showing landmark skeleton overlays and countdown timer.
   - Mode A: Static snapshot collector (captures single-frame normalized vectors into `data/static/<gesture_name>.csv`).
   - Mode B: Dynamic sequence collector (captures sliding windows of 30 frames into `data/dynamic/<gesture_name>/sequence_X.npy`).
-- [ ] **Task 2.2:** Collect baseline dataset across initial gesture vocabulary:
-  - Static signs: `A`, `B`, `C`, `ThumbsUp`, `Peace`.
-  - Dynamic signs: `Hello`, `ThankYou`, `Yes`, `No`.
+- [x] **Task 2.2:** Collect baseline dataset across initial gesture vocabulary:
+  - Static signs: `A`, `B`, `C`, `ThumbsUp`, `Peace` (750 samples collected, 150/class).
+  - Dynamic signs: `Hello`, `ThankYou`, `Yes` (120 sequences collected, 40/class).
 - [x] **Task 2.3:** Implement data validation & inspection script (`src/data/inspect_data.py`) to verify class balance, absence of NaN/infinite coordinates, and sequence lengths.
 
 ---

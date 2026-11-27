@@ -1,0 +1,16 @@
+{
+  "label_to_idx": {
+    "A": 0,
+    "B": 1,
+    "C": 2,
+    "Peace": 3,
+    "ThumbsUp": 4
+  },
+  "idx_to_label": {
+    "0": "A",
+    "1": "B",
+    "2": "C",
+    "3": "Peace",
+    "4": "ThumbsUp"
+  }
+}

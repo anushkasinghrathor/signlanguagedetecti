@@ -322,8 +322,8 @@ def run_app(config_path: str = "configs/config.yaml") -> None:
         min_tracking_confidence=float(config["mediapipe"]["min_tracking_confidence"]),
     )
     smoother = PredictionSmoother(
-        window_size=10,
-        min_consensus=6,
+        window_size=5,
+        min_consensus=3,
         confidence_threshold=conf_threshold,
         idle_reset_frames=3,
     )
@@ -342,6 +342,10 @@ def run_app(config_path: str = "configs/config.yaml") -> None:
         tts.stop()
         detector.close()
         raise RuntimeError(f"Could not open webcam index {config['camera']['index']}.")
+
+    window_name = "Sign Language Recognition"
+    cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(window_name, 1024, 768)
 
     modes = ["AUTO", "STATIC", "DYNAMIC"]
     mode_idx = 0
@@ -407,7 +411,7 @@ def run_app(config_path: str = "configs/config.yaml") -> None:
                 transcript=transcript,
                 models_loaded=(engine.has_static, engine.has_dynamic),
             )
-            cv2.imshow("Sign Language Recognition", hud_frame)
+            cv2.imshow(window_name, hud_frame)
 
             key = cv2.waitKey(1) & 0xFF
             if key == ord("q"):

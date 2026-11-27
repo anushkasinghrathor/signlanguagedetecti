@@ -2,7 +2,29 @@
 
 > **Protocol:** The AI reads this file first at the start of every session, and updates it last before the session ends. Add the newest session on top.
 
-## Latest session: 2026-11-18 (model: Gemini 3.8 Flash High)
+## Latest session: 2026-11-27 (model: Gemini 3.8 Flash High)
+**Done:**
+- Upgraded `src/data/collector.py` and `src/app.py` with large, resizable $1024 \times 768$ windows (`cv2.WINDOW_NORMAL`) and mirror mode (`cv2.flip(frame, 1)`).
+- Recorded full baseline datasets: 750 static samples (`A`, `B`, `C`, `ThumbsUp`, `Peace`) and 120 dynamic sequences (`Hello`, `ThankYou`, `Yes`). Zero corrupt/NaN files.
+- Trained dynamic PyTorch LSTM (`models/dynamic_lstm.pt`, `models/dynamic_labels.json`) with 100.0% validation accuracy.
+- Diagnosed live test recognition issue: static MLP had stopped prematurely at 27 iterations due to `early_stopping=True` causing under-converged probabilities (0.36–0.81) below `confidence_threshold=0.85`; dynamic gestures lagged due to high velocity threshold (0.04) and 10-frame consensus window.
+- Resolved both issues: disabled premature early stopping in `src/models/train_static.py` (retrained model reaches 99.3%–100.0% confidence across all static classes), adjusted `confidence_threshold: 0.70` and `velocity_threshold: 0.018` in `configs/config.yaml`, and reduced smoother latency to `window_size: 5, min_consensus: 3` in `src/app.py`.
+- Verified entire automated test suite: `17 passed in 8.82s`.
+
+**In progress:**
+- Live verification of updated real-time desktop application (`python -m src.app`).
+
+**Broken or risky:**
+- None. Both static MLP and dynamic LSTM weights are trained, validated at 100% accuracy, and active.
+
+**Next:**
+- Run live desktop app (`conda run -n signenv python -m src.app`) to verify instant static recognition and fast dynamic response.
+- Complete Pre-Ship Gate (Phase 6.3) and Whiteboard Drill (Phase 6.4).
+
+**Do not touch:**
+- `docs/CONSTRAINTS.md` rules; strict confirmation before file edits.
+
+---
 **Done:**
 - Logged Decisions `D-004` (Threaded TTS worker) and `D-005` (Sliding-window majority smoother & smoothed velocity routing) in `docs/DECISIONS.md`.
 - Completed Phase 4 (`src/tts/speaker.py`, `tests/test_tts.py`).

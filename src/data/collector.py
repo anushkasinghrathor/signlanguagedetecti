@@ -153,6 +153,10 @@ def collect_static_gestures(config: Dict[str, Any]):
     if not cap.isOpened():
         raise RuntimeError(f"Could not open webcam index {config['camera']['index']}.")
 
+    window_name = "Sign Language Data Collector (Static)"
+    cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(window_name, 1024, 768)
+
     print("\n" + "=" * 60)
     print(" STATIC GESTURE COLLECTOR")
     print(f" Vocabulary: {gestures}")
@@ -170,6 +174,7 @@ def collect_static_gestures(config: Dict[str, Any]):
                 ret, frame = cap.read()
                 if not ret:
                     break
+                frame = cv2.flip(frame, 1)
 
                 # Frame pre-processing and landmark extraction
                 annotated, features, hands_count, _ = detector.process_frame(frame, draw=True)
@@ -244,6 +249,10 @@ def collect_dynamic_gestures(config: Dict[str, Any]):
     if not cap.isOpened():
         raise RuntimeError(f"Could not open webcam index {config['camera']['index']}.")
 
+    window_name = "Sign Language Data Collector (Dynamic)"
+    cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(window_name, 1024, 768)
+
     print("\n" + "=" * 60)
     print(" DYNAMIC GESTURE COLLECTOR")
     print(f" Vocabulary: {gestures}")
@@ -269,6 +278,7 @@ def collect_dynamic_gestures(config: Dict[str, Any]):
                     ret, frame = cap.read()
                     if not ret:
                         break
+                    frame = cv2.flip(frame, 1)
                     annotated, _, hands_count, _ = detector.process_frame(frame, draw=True)
 
                     if state == "COUNTDOWN":
@@ -286,7 +296,7 @@ def collect_dynamic_gestures(config: Dict[str, Any]):
                         countdown_val,
                         hands_count,
                     )
-                    cv2.imshow("Sign Language Data Collector (Dynamic)", display_frame)
+                    cv2.imshow(window_name, display_frame)
 
                     key = cv2.waitKey(1) & 0xFF
                     if key == ord("q"):
@@ -308,6 +318,7 @@ def collect_dynamic_gestures(config: Dict[str, Any]):
                     ret, frame = cap.read()
                     if not ret:
                         break
+                    frame = cv2.flip(frame, 1)
                     annotated, features, hands_count, _ = detector.process_frame(frame, draw=True)
                     sequence_frames.append(features)
 
@@ -330,7 +341,7 @@ def collect_dynamic_gestures(config: Dict[str, Any]):
                         0,
                         hands_count,
                     )
-                    cv2.imshow("Sign Language Data Collector (Dynamic)", display)
+                    cv2.imshow(window_name, display)
                     cv2.waitKey(1)
 
                 if len(sequence_frames) == seq_length:

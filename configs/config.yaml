@@ -31,9 +31,9 @@ vocabulary:
 models:
   static_model_path: "models/static_mlp.joblib"
   dynamic_model_path: "models/dynamic_lstm.pt"
-  confidence_threshold: 0.85
+  confidence_threshold: 0.70
   # Hand movement velocity threshold distinguishing static poses from dynamic gestures
-  velocity_threshold: 0.04
+  velocity_threshold: 0.018
 
 tts:
   enabled: true

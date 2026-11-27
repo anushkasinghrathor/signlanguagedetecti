@@ -81,9 +81,8 @@ def train_static_model(
         hidden_layer_sizes=(128, 64),
         activation="relu",
         solver="adam",
-        max_iter=500,
-        early_stopping=True,
-        n_iter_no_change=20,
+        max_iter=300,
+        early_stopping=False,
         random_state=random_state,
         verbose=False,
     )
