@@ -2,7 +2,32 @@
 
 > **Protocol:** The AI reads this file first at the start of every session, and updates it last before the session ends. Add the newest session on top.
 
-## Latest session: 2026-11-29 (Pre-Ship Gate Complete & Production Defense Ready: Antigravity)
+## Latest session: 2026-11-29 (Professional Restructuring & Security Hardening: Antigravity)
+**Done:**
+- Restructured repository layout to professional open-source standard:
+  1. Added standard PEP 621 packaging manifest `pyproject.toml` (auto-discovered by pytest).
+  2. Hardened `.gitignore` to strictly exclude secrets, certificates (`*.pem`, `*.key`), OS artifacts, IDE directories, temporary images, and local AI tool scratchpads (`.agents/`, `tasks.md`).
+  3. Relocated `collect_static.bat` from root to `scripts/collect_static.bat` and updated references in `README.md`.
+  4. Untracked and removed redundant `README_WEB.md` (fully consolidated into master `README.md`).
+  5. Removed internal scratchpad `tasks.md`, `.agents/` tracking, and empty boilerplate folders (`docs/bugs/`, `docs/features/`).
+  6. Verified test suite: `28 passed in 17.00s` (100% pass rate).
+  7. Committed and pushed clean commit `cef02fb` to GitHub `origin main`. Working tree clean.
+
+**In progress:**
+- Ready for capstone presentation and report generation.
+
+**Broken or risky:**
+- None. System is clean, hardened, and free of security/privacy exposure.
+
+**Next:**
+- Feed top 5 documentation files to project report agent.
+
+**Do not touch:**
+- `docs/CONSTRAINTS.md` rules unless explicitly authorized.
+
+---
+
+## 2026-11-29 (Pre-Ship Gate Complete & Production Defense Ready: Antigravity)
 **Done:**
 - Upgraded root `README.md` following ripgrep/FastAPI/awesome-readme principles: under 10-second comprehension, 2-minute quick start, verified benchmark table, 15-gesture feature matrix, candid limitations, and verified 28-test badge.
 - Completed Phase 6.3 Pre-Ship Gate Audit: all 14 criteria in `docs/defense/PRE_SHIP_GATE.md` audited, tested, and marked PASSED.
