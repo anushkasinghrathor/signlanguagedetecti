@@ -82,6 +82,36 @@
 
 ---
 
+## D-006: FastAPI + WebSockets Web Architecture for Cross-Platform Real-Time Inference
+- **Date:** 2026-11-27
+- **Model:** Gemini 3.8 Flash High
+- **Context:** Need to provide a browser-accessible web application with responsive UI, zero-install client access, and low-latency real-time video streaming without rewriting existing ML/DL logic or destabilizing desktop OpenCV code.
+- **Options:**
+  1. *Streamlit:* Simplest rapid prototyping framework, but reruns the entire script on state change and cannot sustain 30 FPS video streaming over WebSockets without massive frame drops.
+  2. *Flask + Flask-SocketIO:* Traditional synchronous WSGI requires heavy gevent/eventlet monkey-patching that conflicts with PyTorch C++ threading and MediaPipe runtimes.
+  3. *FastAPI + Uvicorn ASGI with native WebSockets & client-side HTML5 Web Speech API (Chosen):* High-throughput async non-blocking concurrency, sub-millisecond JSON dispatch, session-scoped ring buffers, and offloads TTS synthesis to the client browser for zero network audio lag.
+- **Chosen:** Option 3
+- **Why:** Delivers ~40 FPS server-side computer vision processing, isolates per-connection state safely, and works across any modern browser without external CDN dependencies.
+- **Trade-off:** Requires client-to-server JPEG encoding over WebSocket; bandwidth bounded to ~35 KB per frame with quality 0.70.
+- **Revisit if:** Mobile edge deployment shifts entire MediaPipe execution to client-side WebAssembly / WebGPU.
+
+---
+
+## D-007: Resumable Dataset Collection & Static Vocabulary Expansion
+- **Date:** 2026-11-29
+- **Model:** Antigravity (Gemini 3.8 Pro)
+- **Context:** Expand static gesture vocabulary from 5 baseline classes (`A`, `B`, `C`, `ThumbsUp`, `Peace`) to 12 classes by adding numerical digits (`1`, `2`, `3`, `4`, `5`) and everyday assistive phrases (`ILoveYou`, `Stop`). The collector must avoid forcing the developer to re-record existing 750 samples.
+- **Options:**
+  1. *Wipe existing dataset and re-record everything from scratch:* Guarantees consistent lighting across all classes, but wastes time and discards 750 verified samples.
+  2. *Separate CSVs per class combined dynamically:* Modular, but breaks the single `data/static/static_dataset.csv` pipeline invariant and complicates data loading.
+  3. *Incremental Resumable CSV Collector (Chosen):* `collector.py` tallies existing samples per label on startup. If a class already meets target count (150 samples), it auto-skips and only prompts the developer to record missing or new classes, appending seamlessly to `static_dataset.csv`.
+- **Chosen:** Option 3
+- **Why:** Saves developer time, preserves existing validated ground-truth samples, and ensures dataset idempotency. Wrist-normalized coordinates remove lighting and distance dependency.
+- **Trade-off:** New samples may have slight ambient variation from previous recording sessions; normalized 126-D wrist-relative coordinate features eliminate lighting dependency.
+- **Revisit if:** Class imbalance occurs from interrupted recording runs (mitigated by automated class count verification before training).
+
+---
+
 <!--
 Template for next entries:
 

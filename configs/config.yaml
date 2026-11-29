@@ -23,6 +23,13 @@ vocabulary:
     - "C"
     - "ThumbsUp"
     - "Peace"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "ILoveYou"
+    - "Stop"
   dynamic_gestures:
     - "Hello"
     - "ThankYou"

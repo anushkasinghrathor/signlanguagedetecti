@@ -118,11 +118,14 @@ class HandDetector:
                 norm_pts = normalize_landmarks(pts)
 
                 # Determine hand label: 'Left' or 'Right'
-                # Note: MediaPipe assumes mirrored selfie camera by default.
                 hand_label = handedness.classification[0].label
 
-                # INVARIANT: Left hand occupies [0:63], Right hand occupies [63:126]
-                if hand_label == "Left":
+                # INVARIANT: Baseline dataset was recorded with single hand in [63:126].
+                # When exactly 1 hand is present, map it into [63:126] to ensure seamless
+                # recognition regardless of MediaPipe handedness misclassification.
+                if hands_count == 1:
+                    feature_vector[63:126] = norm_pts
+                elif hand_label == "Left":
                     feature_vector[0:63] = norm_pts
                 else:
                     feature_vector[63:126] = norm_pts

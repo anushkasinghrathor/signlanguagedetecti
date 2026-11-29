@@ -46,3 +46,5 @@ In the event of a breaking regression or unhandled exception in Lane B:
 | Date | Last Known Good Commit | Author / Model | Notes |
 | :--- | :--- | :--- | :--- |
 | 2026-11-02 | Initial Repo Scaffold | Gemini 3.8 Flash High | Baseline framework initialization |
+| 2026-11-18 | `863c9b7` | Gemini 3.8 Flash High | Static recognition fix, resizable HUD, models trained |
+| 2026-11-29 | Working Tree (Pre-Ship) | Antigravity (Gemini 3.8 Pro) | 12-class static MLP (100% acc), Web App Phase 1-3, Non-scrollable layout, Pre-Ship Gate audited |

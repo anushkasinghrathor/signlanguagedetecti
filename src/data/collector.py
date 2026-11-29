@@ -12,6 +12,7 @@ Usage:
 import os
 import time
 import argparse
+import csv
 from pathlib import Path
 from typing import List, Dict, Any
 import cv2
@@ -144,6 +145,17 @@ def collect_static_gestures(config: Dict[str, Any]):
         with open(dataset_file, "w", encoding="utf-8") as f:
             f.write(",".join(header) + "\n")
 
+    # Count existing samples per class in CSV for auto-resume
+    existing_counts: Dict[str, int] = {}
+    if dataset_file.exists():
+        with open(dataset_file, "r", encoding="utf-8") as f:
+            reader = csv.reader(f)
+            header = next(reader, None)
+            for row in reader:
+                if row:
+                    label = row[0]
+                    existing_counts[label] = existing_counts.get(label, 0) + 1
+
     detector = HandDetector(
         min_detection_confidence=config["mediapipe"]["min_detection_confidence"],
         min_tracking_confidence=config["mediapipe"]["min_tracking_confidence"],
@@ -161,11 +173,20 @@ def collect_static_gestures(config: Dict[str, Any]):
     print(" STATIC GESTURE COLLECTOR")
     print(f" Vocabulary: {gestures}")
     print(f" Target samples per sign: {target_samples}")
+    if existing_counts:
+        print(" Existing dataset samples detected:")
+        for g_name, cnt in existing_counts.items():
+            print(f"   * {g_name}: {cnt} samples")
     print("=" * 60)
 
     try:
         for gesture in gestures:
-            collected = 0
+            already_collected = existing_counts.get(gesture, 0)
+            if already_collected >= target_samples:
+                print(f" [SKIP] '{gesture}' already has {already_collected}/{target_samples} samples. Skipping.")
+                continue
+
+            collected = already_collected
             state = "READY"
             countdown_val = 3
             countdown_start = 0.0

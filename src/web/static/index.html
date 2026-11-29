@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Language Recognition — Live Web App</title>
+  <link rel="stylesheet" href="/static/style.css?v=3.6">
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-icon">✋</div>
+      <div>
+        <h1 class="logo-title">SIGN RECOGNITION AI</h1>
+        <p class="logo-subtitle">Real-Time Computer Vision & Speech Synthesis</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="btn-toggle-practice" class="btn btn-secondary btn-header-practice" title="Switch to Practice Quiz Mode">
+        <span id="practice-btn-icon">🎯</span> <span id="practice-btn-label">Practice Quiz</span>
+      </button>
+      <button id="btn-open-guide" class="btn btn-secondary btn-header-guide" title="Open Sign Cheatsheet Guide">
+        <span>📖</span> Sign Guide
+      </button>
+      <div id="conn-badge" class="badge badge-disconnected">
+        <span class="status-dot"></span>
+        <span id="conn-text">Disconnected</span>
+      </div>
+      <div class="metric-pill">
+        <span class="metric-label">FPS:</span>
+        <span id="fps-val" class="metric-val">0</span>
+      </div>
+      <div class="metric-pill">
+        <span class="metric-label">HANDS:</span>
+        <span id="hands-val" class="metric-val">0</span>
+      </div>
+      <div class="metric-pill">
+        <span class="metric-label">BRANCH:</span>
+        <span id="branch-val" class="metric-val badge-branch">IDLE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner for system warnings (e.g. missing models, camera errors) -->
+  <div id="alert-banner" class="alert-banner hidden"></div>
+
+  <!-- Main Container -->
+  <main class="dashboard-grid">
+    <!-- Left Column: Video Feed & Canvas Overlay -->
+    <section class="video-card glass-panel">
+      <div class="video-container">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <canvas id="overlay-canvas"></canvas>
+        <div id="framing-guide" class="framing-guide hidden">
+          <div class="framing-box">
+            <span class="framing-badge">TARGET ZONE</span>
+            <span id="framing-status-text" class="framing-text">Keep Hand Inside</span>
+          </div>
+        </div>
+        <div id="video-placeholder" class="video-placeholder">
+          <div class="placeholder-icon">📷</div>
+          <p>Camera is currently inactive</p>
+          <button id="btn-start-hero" class="btn btn-primary">Start Live Camera</button>
+        </div>
+      </div>
+
+      <!-- Video Control Bar -->
+      <div class="video-toolbar">
+        <div class="toolbar-left">
+          <button id="btn-toggle-camera" class="btn btn-primary">
+            <span id="camera-btn-icon">▶</span>
+            <span id="camera-btn-text">Start Camera</span>
+          </button>
+          <button id="btn-toggle-audio" class="btn btn-secondary btn-audio-active">
+            <span id="audio-icon">🔊</span>
+            <span id="audio-text">Audio: ON</span>
+          </button>
+          <button id="btn-toggle-fullscreen" class="btn btn-secondary" title="Toggle Fullscreen Mode">
+            <span id="fullscreen-icon">⛶</span>
+          </button>
+        </div>
+        <div class="toolbar-right">
+          <span class="mode-label">Mode:</span>
+          <div class="mode-selector">
+            <button class="btn-mode active" data-mode="AUTO">AUTO</button>
+            <button class="btn-mode" data-mode="STATIC">STATIC</button>
+            <button class="btn-mode" data-mode="DYNAMIC">DYNAMIC</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Recognition Card & Controls -->
+    <aside class="sidebar-column">
+      <!-- Practice & Quiz Mode HUD Panel (Shown when Quiz Mode Active) -->
+      <div id="practice-panel" class="practice-card glass-panel hidden">
+        <div class="practice-header">
+          <div class="practice-title-wrap">
+            <span class="panel-icon">🎯</span>
+            <div>
+              <span class="panel-title">Practice Quiz Mode</span>
+              <p id="practice-status-subtitle" class="practice-subtitle">Match the target sign on camera</p>
+            </div>
+          </div>
+          <div class="practice-stats">
+            <div class="stat-pill"><span class="stat-label">Score:</span> <span id="quiz-score" class="stat-val">0</span></div>
+            <div class="stat-pill"><span class="stat-label">Streak:</span> <span id="quiz-streak" class="stat-val">0 🔥</span></div>
+          </div>
+        </div>
+
+        <!-- Target Challenge Card -->
+        <div class="target-challenge-box">
+          <div class="target-challenge-header">
+            <span class="challenge-label">YOUR CHALLENGE:</span>
+            <span id="quiz-target-badge" class="quiz-target-badge">Peace ✌️</span>
+          </div>
+          <p id="quiz-target-desc" class="quiz-target-desc">Extend index & middle fingers in a 'V' shape.</p>
+          <div class="quiz-hold-bar-wrap">
+            <div class="quiz-hold-header">
+              <span>Hold Stability:</span>
+              <span id="quiz-hold-text">0.0s / 1.0s</span>
+            </div>
+            <div class="quiz-hold-track">
+              <div id="quiz-hold-fill" class="quiz-hold-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-actions">
+          <button id="btn-quiz-skip" class="btn-action-pill" title="Skip to next gesture">⏭ Skip Sign</button>
+          <button id="btn-quiz-exit" class="btn-action-pill btn-clear" title="Exit practice mode">✕ Exit Quiz</button>
+        </div>
+      </div>
+
+      <!-- Active Prediction Card with Circular Radial Gauge -->
+      <div class="prediction-card glass-panel">
+        <div class="prediction-card-header">
+          <span class="card-eyebrow">RECOGNIZED SIGN</span>
+          <span id="trigger-badge" class="trigger-badge hidden">NEW TRIGGER</span>
+        </div>
+
+        <!-- Circular Radial Confidence Ring & Output -->
+        <div class="radial-gauge-container">
+          <svg class="radial-svg" viewBox="0 0 120 120">
+            <circle class="radial-bg" cx="60" cy="60" r="50"></circle>
+            <circle id="radial-progress" class="radial-progress" cx="60" cy="60" r="50"></circle>
+          </svg>
+          <div class="radial-inner">
+            <span id="sign-output" class="sign-output">Idle</span>
+            <span id="conf-percent" class="radial-conf-percent">0%</span>
+          </div>
+        </div>
+
+        <div class="confidence-wrap">
+          <div class="confidence-header">
+            <span>Confidence Gate</span>
+            <span id="conf-gate-status">Waiting for hand...</span>
+          </div>
+          <div class="confidence-track">
+            <div id="conf-bar" class="confidence-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Sentence Builder & Subtitles -->
+      <div class="transcript-card glass-panel">
+        <div class="transcript-header">
+          <div class="panel-title-wrap">
+            <span class="panel-title">Sentence Builder</span>
+            <span class="badge-assistive">Live Assist</span>
+          </div>
+          <div class="transcript-actions">
+            <button id="btn-speak-sentence" class="btn-action-pill" title="Speak complete sentence">🔊 Speak All</button>
+            <button id="btn-copy-transcript" class="btn-action-pill" title="Copy sentence to clipboard">📋 Copy</button>
+            <button id="btn-clear-transcript" class="btn-action-pill btn-clear" title="Clear sentence">🗑 Clear</button>
+          </div>
+        </div>
+
+        <!-- Live Formed Sentence Display -->
+        <div class="sentence-container">
+          <p id="sentence-output" class="sentence-output">
+            <span class="sentence-placeholder">Signs will compose a sentence here automatically...</span>
+          </p>
+          <div class="sentence-toolbar">
+            <button id="btn-add-space" class="btn-mini-control" title="Add space between words">␣ Space</button>
+            <button id="btn-backspace" class="btn-mini-control" title="Remove last recognized word">⌫ Backspace</button>
+          </div>
+        </div>
+
+        <!-- Token history pills -->
+        <div class="token-history-wrap">
+          <span class="token-history-label">Token History:</span>
+          <div id="transcript-feed" class="transcript-feed">
+            <p class="transcript-empty">Recognized signs appear here in chronological order...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sensitivity & Tuning Controls -->
+      <div class="settings-card glass-panel">
+        <div class="settings-header">
+          <span class="panel-title">Tuning & Thresholds</span>
+          <span id="settings-status" class="settings-saved">Saved</span>
+        </div>
+        <div class="control-group">
+          <div class="control-label-wrap">
+            <label for="conf-slider">Confidence Gate</label>
+            <span id="conf-slider-val">0.70</span>
+          </div>
+          <input type="range" id="conf-slider" min="0.30" max="0.95" step="0.05" value="0.70">
+        </div>
+        <div class="control-group">
+          <div class="control-label-wrap">
+            <label for="vel-slider">Velocity Gate</label>
+            <span id="vel-slider-val">0.018</span>
+          </div>
+          <input type="range" id="vel-slider" min="0.005" max="0.050" step="0.001" value="0.018">
+        </div>
+      </div>
+
+      <!-- Phase 3: Two-Way Accessibility Bridge (Voice-to-Sign) -->
+      <div class="voice-sign-card glass-panel">
+        <div class="voice-sign-header">
+          <div class="panel-title-wrap">
+            <span class="panel-icon">🎙️</span>
+            <div>
+              <span class="panel-title">Hearing Partner Voice-to-Sign</span>
+              <p class="voice-sign-subtitle">Speak to translate words into visual sign cards</p>
+            </div>
+          </div>
+          <button id="btn-toggle-mic" class="btn-mic" title="Start listening to hearing partner">
+            <span id="mic-icon">🎤</span> <span id="mic-text">Listen</span>
+          </button>
+        </div>
+
+        <div id="voice-transcript-box" class="voice-transcript-box">
+          <p id="voice-transcript-text" class="voice-transcript-text">
+            <span class="voice-placeholder">Click 'Listen' and speak to show signs for deaf partner...</span>
+          </p>
+        </div>
+
+        <!-- Sequential Sign Cards triggered by voice -->
+        <div class="voice-matched-signs">
+          <span class="matched-signs-label">Visual Sign Cards:</span>
+          <div id="voice-signs-stream" class="voice-signs-stream">
+            <span class="no-voice-signs">Spoken gestures will appear here as visual sign cards</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vocabulary Reference -->
+      <div class="vocab-card glass-panel">
+        <span class="panel-title">Vocabulary</span>
+        <div class="vocab-section">
+          <span class="vocab-category">Static (MLP):</span>
+          <div id="vocab-static" class="pills-container">
+            <span class="pill">A</span>
+            <span class="pill">B</span>
+            <span class="pill">C</span>
+            <span class="pill">ThumbsUp</span>
+            <span class="pill">Peace</span>
+          </div>
+        </div>
+        <div class="vocab-section">
+          <span class="vocab-category">Dynamic (LSTM):</span>
+          <div id="vocab-dynamic" class="pills-container">
+            <span class="pill pill-dyn">Hello</span>
+            <span class="pill pill-dyn">ThankYou</span>
+            <span class="pill pill-dyn">Yes</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Offscreen canvas for frame capture at standard 640x480 resolution -->
+  <canvas id="capture-canvas" width="640" height="480" style="display: none;"></canvas>
+
+  <!-- Interactive Visual Sign Guide & Cheatsheet Modal -->
+  <div id="modal-sign-guide" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">📖</span>
+          <div>
+            <h2 class="modal-title">Sign Language Cheatsheet & Visual Guide</h2>
+            <p class="modal-subtitle">Quick reference on how to form every recognized sign correctly</p>
+          </div>
+        </div>
+        <button id="btn-close-guide" class="btn-close" title="Close guide">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Static Signs Section -->
+        <div class="guide-category">
+          <h3 class="category-title">Static Gestures (Hold Steady for ~1 sec)</h3>
+          <div class="guide-grid">
+            <div class="guide-card">
+              <div class="guide-badge">A</div>
+              <div class="guide-info">
+                <h4>Fist / Thumb Upright</h4>
+                <p>Make a closed fist with your thumb resting straight along the side of your index finger.</p>
+                <span class="guide-tip">💡 Keep palm facing camera.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">B</div>
+              <div class="guide-info">
+                <h4>Open Flat Palm</h4>
+                <p>Hold your 4 fingers straight up together. Fold your thumb flat across your palm.</p>
+                <span class="guide-tip">💡 Fingers tightly together.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">C</div>
+              <div class="guide-info">
+                <h4>Curved Hand / "C" Shape</h4>
+                <p>Curve all your fingers and thumb to form the letter "C" in profile.</p>
+                <span class="guide-tip">💡 Form a circular gap.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">Peace</div>
+              <div class="guide-info">
+                <h4>"V" Sign (Two Fingers)</h4>
+                <p>Extend your index and middle fingers upward in a "V". Fold thumb over ring and pinky.</p>
+                <span class="guide-tip">💡 Spread fingers in clear V.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">ThumbsUp</div>
+              <div class="guide-info">
+                <h4>Approval Thumb</h4>
+                <p>Make a tight closed fist with your thumb extended straight up towards the ceiling.</p>
+                <span class="guide-tip">💡 Thumb pointing strictly up.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">1</div>
+              <div class="guide-info">
+                <h4>Number 1 (One)</h4>
+                <p>Extend index finger straight up. Fold thumb over middle, ring, and pinky fingers.</p>
+                <span class="guide-tip">💡 Single index finger pointing up.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">2</div>
+              <div class="guide-info">
+                <h4>Number 2 (Two)</h4>
+                <p>Extend index and middle fingers straight up together or slightly apart.</p>
+                <span class="guide-tip">💡 Two fingers upright.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">3</div>
+              <div class="guide-info">
+                <h4>Number 3 (Three)</h4>
+                <p>ASL 3: Extend thumb, index, and middle fingers upright. Ring and pinky folded.</p>
+                <span class="guide-tip">💡 Thumb + 2 fingers extended.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">4</div>
+              <div class="guide-info">
+                <h4>Number 4 (Four)</h4>
+                <p>Extend all 4 fingers upright. Fold thumb flat across your palm.</p>
+                <span class="guide-tip">💡 4 fingers up, thumb folded.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">5</div>
+              <div class="guide-info">
+                <h4>Number 5 (Five)</h4>
+                <p>Open hand with all 5 fingers fully extended and spread apart.</p>
+                <span class="guide-tip">💡 All 5 fingers spread open.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">ILoveYou</div>
+              <div class="guide-info">
+                <h4>I Love You (ILY)</h4>
+                <p>Extend thumb, index finger, and pinky finger upright. Middle and ring folded into palm.</p>
+                <span class="guide-tip">💡 Iconic 'ILY' handshape 🤟.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge">Stop</div>
+              <div class="guide-info">
+                <h4>Stop / Halt</h4>
+                <p>Open flat palm facing directly towards the camera with fingers straight and together.</p>
+                <span class="guide-tip">💡 Flat open palm facing forward.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Signs Section -->
+        <div class="guide-category">
+          <h3 class="category-title">Dynamic Motion Signs (Perform Fluid Gesture)</h3>
+          <div class="guide-grid">
+            <div class="guide-card">
+              <div class="guide-badge dyn">Hello</div>
+              <div class="guide-info">
+                <h4>Side Wave Greeting</h4>
+                <p>Open flat palm facing camera and wave smoothly from side to side 2-3 times.</p>
+                <span class="guide-tip">💡 Smooth lateral motion.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge dyn">ThankYou</div>
+              <div class="guide-info">
+                <h4>Chin to Forward Gesture</h4>
+                <p>Touch fingertips gently near your chin/lips, then move your open hand forward towards camera.</p>
+                <span class="guide-tip">💡 Motion flows outward.</span>
+              </div>
+            </div>
+            <div class="guide-card">
+              <div class="guide-badge dyn">Yes</div>
+              <div class="guide-info">
+                <h4>Nodding Fist</h4>
+                <p>Make a closed fist and nod your wrist up and down twice, mimicking a nodding head.</p>
+                <span class="guide-tip">💡 Up & down wrist tilt.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-got-it" class="btn btn-primary">Got it, Let's Sign!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=3.6"></script>
+</body>
+</html>
