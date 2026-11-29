@@ -2,35 +2,83 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+*.dylib
+*.dll
 
-# Caches and testing
+# Testing & Coverage
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
+.nox/
 
-# Environment and secrets
+# Virtual Environments
 .env
-.venv
+*.env
+.env.*
+.venv/
 env/
 venv/
 ENV/
+env.bak/
+venv.bak/
 
-# Large datasets and recorded data
+# Security, Certificates & Secrets
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.cer
+*.pub
+id_rsa
+id_dsa
+id_ed25519
+
+# Datasets (binary & tabular ground truth)
 data/static/*.csv
 data/dynamic/*/*.npy
 !data/**/.gitkeep
 
-# Model weight checkpoints (keep config/label JSONs tracked)
+# Model Weight Checkpoints (label maps are tracked)
 models/*.joblib
 models/*.pt
+models/*.pth
 models/*.onnx
+models/*.bin
+models/*.safetensors
+!models/**/.gitkeep
+!models/*.json
 
-# OS files
+# Temporary & Captured Media
+sample_*.jpg
+sample_*.png
+sample_*.jpeg
+sample_*.mp4
+*.tmp
+*.log
+
+# OS Generated Artifacts
 Thumbs.db
 Desktop.ini
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
 
-# Temporary outputs
-sample_detection.jpg
-sample_webcam.jpg
-*.log
+# IDE & Editor Specific
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# AI Assistant & Local Tool Scratchpads
+.agents/
+.gemini/
+.system_generated/
+tasks.md

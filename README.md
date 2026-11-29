@@ -181,7 +181,10 @@ conda run -n signenv python scripts/benchmark_latency.py
 ### 1. Incremental Dataset Collector
 Collect new gestures using the interactive OpenCV collector (supports smart auto-skip for already-recorded classes):
 ```powershell
-# Double-click collect_static.bat or run:
+# Run the collection helper script:
+.\scripts\collect_static.bat
+
+# Or run directly via Python CLI:
 conda run -n signenv python -m src.data.collector --mode static
 
 # For dynamic motion gestures (30-frame sequence):
@@ -241,7 +244,8 @@ signlanguagedetection/
 │   ├── dynamic_lstm.pt         # 3-class PyTorch LSTM
 │   └── dynamic_labels.json     # Dynamic label mapping for dynamic signs
 ├── scripts/
-│   └── benchmark_latency.py    # Latency and FPS benchmark
+│   ├── benchmark_latency.py    # Latency and FPS benchmark
+│   └── collect_static.bat      # 1-Click static dataset collector launcher
 ├── src/                        # Core Application Source Code
 │   ├── data/                   # collector.py, inspect_data.py
 │   ├── models/                 # lstm.py, train_static.py, train_dynamic.py
@@ -262,11 +266,10 @@ signlanguagedetection/
 │   ├── test_smoother.py        # Majority voting, consensus, & auto-routing
 │   ├── test_tts.py             # Non-blocking audio queue & debounce cooldown
 │   └── test_web.py             # REST endpoints & WebSocket protocol tests
-├── collect_static.bat          # 1-Click static dataset collector launcher
+├── pyproject.toml              # Modern Python packaging manifest (PEP 621)
 ├── run.bat                     # 1-Click Windows web app launcher
 ├── run.sh                      # 1-Click Linux/macOS web app launcher
 ├── run.py                      # Cross-platform Python web app runner
-├── README_WEB.md               # Detailed web architecture documentation
 ├── requirements.txt            # Pinned dependency manifest
 └── AGENTS.md                   # AI governance rules (Defend What You Ship)
 ```
